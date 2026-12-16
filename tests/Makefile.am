@@ -74,9 +74,4 @@ alsahotplug_LDFLAGS = -Wl,--wrap=snd_seq_client_info_get_card -Wl,--wrap=realpat
   -Wl,--wrap=snd_seq_open -Wl,--wrap=snd_seq_event_input -Wl,--wrap=snd_seq_subscribe_port \
   -Wl,--wrap=snd_seq_poll_descriptors -Wl,--wrap=snd_seq_query_next_client
 TESTS += alsahotplug
-if NATIVE_BUILD
-# Match CMake: building ALSA also runs its noninteractive regression test.
-all-local: alsahotplug
-	$(MAKE) $(AM_MAKEFLAGS) check-TESTS TESTS=alsahotplug
-endif
 endif

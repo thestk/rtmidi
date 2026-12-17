@@ -3441,6 +3441,18 @@ void MidiOutAlsa :: openVirtualPort( const std::string &portName )
   }
 }
 
+// Send the buffered events.  Returns the first error, or 0.
+static int alsaDrainOutput( snd_seq_t *seq )
+{
+  int result = 0, error;
+  while ( ( error = snd_seq_drain_output( seq ) ) < 0 ) {
+    if ( result == 0 ) result = error;
+    // An event too big for the receiver would fail forever and block every later one, so drop it.
+    if ( error != -ENOMEM || snd_seq_extract_output( seq, NULL ) < 0 ) break;
+  }
+  return result;
+}
+
 void MidiOutAlsa :: sendMessage( const unsigned char *message, size_t size )
 {
   long result;
@@ -3500,10 +3512,13 @@ void MidiOutAlsa :: sendMessage( const unsigned char *message, size_t size )
         return;
       }
 
-      // The event has been accepted, so the framing state moves on.
-      data->sysexInProgress = nextSysexInProgress;
-
-      snd_seq_drain_output( data->seq );
+      result = alsaDrainOutput( data->seq );
+      // Unless the event was dropped, the framing state moves on.
+      if ( result != -ENOMEM ) data->sysexInProgress = nextSysexInProgress;
+      if ( result < 0 ) {
+        errorString_ = "MidiOutAlsa::sendMessage: a receiver did not accept the message, MIDI data was lost!";
+        error( RtMidiError::WARNING, errorString_ );
+      }
       return;
     }
   }
@@ -3558,7 +3573,10 @@ void MidiOutAlsa :: sendMessage( const unsigned char *message, size_t size )
       return;
     }
   }
-  snd_seq_drain_output( data->seq );
+  if ( alsaDrainOutput( data->seq ) < 0 ) {
+    errorString_ = "MidiOutAlsa::sendMessage: a receiver did not accept the message, MIDI data was lost!";
+    error( RtMidiError::WARNING, errorString_ );
+  }
 }
 
 #endif // RTMIDI_API_ALSA

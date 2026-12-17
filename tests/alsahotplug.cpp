@@ -324,7 +324,7 @@ int main()
   }
   check( flock( sequencer, LOCK_EX ) == 0, "serialize ALSA integration tests" );
   snd_seq_t *probe = 0;
-  if ( snd_seq_open( &probe, "default", SND_SEQ_OPEN_INPUT, SND_SEQ_NONBLOCK ) < 0 ) {
+  if ( snd_seq_open( &probe, "default", SND_SEQ_OPEN_DUPLEX, SND_SEQ_NONBLOCK ) < 0 ) {
     std::cout << "SKIP: ALSA sequencer is unavailable\n";
     return 77;
   }

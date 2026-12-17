@@ -36,7 +36,7 @@ API can wait for an identity scan; it is not a realtime callback API.
 
 ## Regression test
 
-ALSA CMake and Autotools builds compile and run `alsahotplug` automatically.
+`ctest` (CMake) and `make check` (Autotools) run `alsahotplug`; building does not.
 Cross-compilation builds the test but does not run it. A native run needs access
 to `/dev/snd/seq`; no physical MIDI hardware or root access is required once that
 device is available. Exit 77 explicitly reports unavailable ALSA or unsupported
